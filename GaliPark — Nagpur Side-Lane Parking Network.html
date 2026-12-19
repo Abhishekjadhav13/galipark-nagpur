@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GaliPark — Nagpur Side-Lane Parking Network</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            civic: {
+              bg: '#F8FAFC',
+              ink: '#0F172A',
+              open: '#10B981',
+              filling: '#F59E0B',
+              full: '#EF4444',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Clean scrollbar & subtle animations */
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .wa-bg {
+      background-color: #EFEAE2;
+      background-image: radial-gradient(#d5cec2 0.75px, transparent 0.75px);
+      background-size: 16px 16px;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <!-- Top Brand Row -->
+      <div class="flex items-center justify-between py-3.5">
+        <div class="flex items-center gap-2.5">
+          <!-- GaliPark Emblem -->
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+            P
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none">
+                GaliPark Nagpur
+              </h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                NMC Pilot Prototype
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">
+              Zero-App Side-Lane Parking Network • Sitabuldi • Dharampeth • Sadar
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Sign Preview Trigger (Desktop & Mobile) -->
+        <button
+          onclick="openSignModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition shrink-0"
+          title="Preview Physical Street Sign"
+        >
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h3"></path>
+          </svg>
+          <span>Junction Sign</span>
+        </button>
+      </div>
+
+      <!-- 4 Main Navigation Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px" aria-label="Main Tabs">
+        <button id="tab-btn-driver" onclick="switchTab('driver')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1118 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>Find Parking</span>
+        </button>
+
+        <button id="tab-btn-whatsapp" onclick="switchTab('whatsapp')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path>
+          </svg>
+          <span>WhatsApp Bot</span>
+        </button>
+
+        <button id="tab-btn-partner" onclick="switchTab('partner')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l2-4h14l2 4M4 9v10a2 2 0 002 2h12a2 2 0 002-2V9M9 21V13h6v8"></path>
+          </svg>
+          <span>Partner Update</span>
+        </button>
+
+        <button id="tab-btn-impact" onclick="switchTab('impact')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"></path>
+          </svg>
+          <span>Pilot Impact</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: FIND PARKING (DRIVER ZERO-APP VIEW)                          -->
+    <!-- =================================================================== -->
+    <section id="view-driver" class="space-y-5 animate-fade-up">
+      <!-- Filter Controls Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <!-- Area Filter Pills -->
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Select Nagpur Hub</p>
+            <div class="flex flex-wrap gap-2" id="area-pills">
+              <button onclick="setArea('Sitabuldi')" data-area="Sitabuldi" class="area-pill px-4 py-2 rounded-xl text-sm font-semibold transition">Sitabuldi</button>
+              <button onclick="setArea('Dharampeth')" data-area="Dharampeth" class="area-pill px-4 py-2 rounded-xl text-sm font-semibold transition">Dharampeth</button>
+              <button onclick="setArea('Sadar')" data-area="Sadar" class="area-pill px-4 py-2 rounded-xl text-sm font-semibold transition">Sadar</button>
+            </div>
+          </div>
+
+          <!-- Vehicle Filter Toggle -->
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Vehicle Type</p>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200" id="vehicle-toggles">
+              <button onclick="setVehicle('All')" data-vehicle="All" class="vehicle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">All</button>
+              <button onclick="setVehicle('2W')" data-vehicle="2W" class="vehicle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">2-Wheeler</button>
+              <button onclick="setVehicle('4W')" data-vehicle="4W" class="vehicle-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">4-Wheeler</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Hub Summary Banner -->
+      <div id="hub-summary-banner" class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Verified Side-Lane Cards Grid -->
+      <div id="lanes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: WHATSAPP BOT (ZERO-APP SIMULATOR)                            -->
+    <!-- =================================================================== -->
+    <section id="view-whatsapp" class="hidden animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Context Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span>Zero-App Discovery</span>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">
+            Built for Everyday Nagpur Commuters
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Most drivers won’t download a new app just to park for 20 minutes. By scanning a green junction QR code or messaging our WhatsApp number, anyone can check live side-lane availability in 2 taps.
+          </p>
+          <div class="space-y-2.5 pt-1 text-sm text-slate-700">
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+              <span>Tap any Nagpur hub chip in the simulator.</span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+              <span>Choose <strong>2-Wheeler</strong> or <strong>4-Wheeler</strong>.</span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+              <span>Receive <strong>live data synced</strong> directly from shopkeepers &amp; drivers, plus 1-tap Google Maps links.</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <button onclick="resetWhatsAppChat()" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+              Reset Chat Simulator
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Mobile WhatsApp Frame -->
+        <div class="lg:col-span-7 flex justify-center">
+          <div class="w-full max-w-md bg-white rounded-3xl border border-slate-300 shadow-lg overflow-hidden flex flex-col h-[580px]">
+            <!-- WhatsApp Top Header -->
+            <div class="bg-[#075E54] text-white px-4 py-3 flex items-center justify-between shrink-0">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center font-extrabold text-sm border border-white/30">
+                  GP
+                </div>
+                <div>
+                  <div class="flex items-center gap-1">
+                    <span class="font-bold text-sm leading-tight">GaliPark Nagpur Bot</span>
+                    <!-- Verified Check -->
+                    <svg class="w-3.5 h-3.5 text-emerald-300" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                  </div>
+                  <p class="text-[11px] text-emerald-100">Official • NMC Pilot Service</p>
+                </div>
+              </div>
+              <button onclick="resetWhatsAppChat()" class="text-xs font-medium bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">
+                Reset
+              </button>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div id="wa-messages" class="flex-1 wa-bg p-3.5 overflow-y-auto space-y-3 text-sm">
+              <!-- Messages populated via JS -->
+            </div>
+
+            <!-- Quick Reply Chips Bar -->
+            <div id="wa-chips" class="bg-white border-t border-slate-200 p-3 flex flex-wrap gap-2 shrink-0">
+              <!-- Chips populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: PARTNER UPDATE (SHOPKEEPER / GUARD ZERO-HARDWARE PORTAL)     -->
+    <!-- =================================================================== -->
+    <section id="view-partner" class="hidden space-y-5 animate-fade-up">
+      <!-- Zero-Hardware Explainer Banner -->
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-emerald-950">
+              Zero IoT Sensors Required — 1-Tap Partner Updates
+            </h2>
+            <p class="text-sm text-emerald-800 mt-0.5">
+              Side-lane shopkeepers &amp; watchmen tap a single button below to update live occupancy. Changes sync instantly to the Driver View, WhatsApp Bot, and Pilot Dashboard.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Partner Control List -->
+      <div id="partner-list" class="space-y-3">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: PILOT IMPACT (NMC & JUDGES DASHBOARD)                        -->
+    <!-- =================================================================== -->
+    <section id="view-impact" class="hidden space-y-6 animate-fade-up">
+      <!-- Live Network Snapshot (Dynamically Calculated) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Live Network Snapshot</h2>
+            <p class="text-xs text-slate-500">Dynamically synced with Driver Check-ins &amp; Partner Portal</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live State
+          </span>
+        </div>
+        <div id="live-snapshot-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Target 4-Week Sitabuldi Micro-Pilot KPIs -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Main-Street Relief</p>
+          <p class="text-3xl font-extrabold text-emerald-600 mt-1.5">-38%</p>
+          <p class="text-sm font-semibold text-slate-900 mt-1">Main-Street Kerbside Parking</p>
+          <p class="text-xs text-slate-500 mt-1">Measured via weekly peak-hour (6–9 PM) photo audits along Sitabuldi Main Rd.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Driver Experience</p>
+          <p class="text-3xl font-extrabold text-slate-900 mt-1.5">2.1 min</p>
+          <p class="text-sm font-semibold text-slate-900 mt-1">Avg. Search Time <span class="text-emerald-600 font-bold">(down from 9m)</span></p>
+          <p class="text-xs text-slate-500 mt-1">Eliminates circling main roads by routing drivers straight into verified lanes.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Capital Efficiency</p>
+          <p class="text-3xl font-extrabold text-slate-900 mt-1.5">₹0</p>
+          <p class="text-sm font-semibold text-slate-900 mt-1">Street Sensor Hardware Cost</p>
+          <p class="text-xs text-slate-500 mt-1">Powered by kerb paint, reflective signs, shopkeeper updates &amp; crowdsourcing.</p>
+        </div>
+      </div>
+
+      <!-- Before vs After Visual Comparison -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Pilot Target: Before vs. After (Peak Hours)</h3>
+          <p class="text-xs text-slate-500">Shifting parked vehicles off main carriageways into legal side-lane bays</p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Metric 1 -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-700">Main-Street Kerbside Congestion</span>
+              <span class="text-emerald-700">88% → 54% (-38% reduction)</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-medium text-slate-400 w-12">Before</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full" style="width: 88%"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-medium text-slate-700 w-12">After</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 54%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 2 -->
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-700">Legal Side-Lane Bay Utilization</span>
+              <span class="text-emerald-700">22% → 74% (+52% gain)</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-medium text-slate-400 w-12">Before</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-slate-400 rounded-full" style="width: 22%"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-medium text-slate-700 w-12">After</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 74%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Phase Rollout Timeline -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-extrabold text-slate-900 mb-4">Start Small, Scale Fast: 3-Phase Rollout</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white">Phase 1 • Weeks 1–4</span>
+            <h4 class="text-sm font-bold text-slate-900">Sitabuldi 500m Micro-Pilot</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Paint green/red kerbs on 5 side lanes, install 10 junction QR signs, launch WhatsApp bot, and onboard 10 local shopkeeper partners.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-800 text-white">Phase 2 • Months 2–4</span>
+            <h4 class="text-sm font-bold text-slate-900">Dharampeth &amp; Sadar Hubs</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Expand to 25+ verified side lanes across Dharampeth and Sadar. Add official NMC pins on Google Maps &amp; partner with merchant associations.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-600 text-white">Phase 3 • Months 5+</span>
+            <h4 class="text-sm font-bold text-slate-900">Existing CCTV AI Auto-Count</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Connect lightweight computer vision to existing NMC Smart City &amp; shopfront CCTV feeds for automated occupancy counts—still ₹0 new street hardware.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- JUNCTION SIGN PREVIEW MODAL                                           -->
+  <!-- ===================================================================== -->
+  <div id="sign-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" onclick="closeSignModal(event)">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-fade-up" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Physical Junction Sign Preview</h3>
+          <p class="text-xs text-slate-500">Installed at Sitabuldi Main Rd &amp; Variety Square</p>
+        </div>
+        <button onclick="closeSignModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Reflective Green Street Sign Mockup -->
+      <div class="rounded-2xl bg-emerald-600 text-white p-5 border-4 border-white ring-2 ring-emerald-700 shadow-lg space-y-4">
+        <div class="flex items-center justify-between border-b border-emerald-400/50 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-white text-emerald-700 font-black text-xl flex items-center justify-center">P</span>
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-100">NMC &amp; Nagpur Traffic Police</p>
+              <p class="text-sm font-extrabold leading-tight">VERIFIED LEGAL PARKING</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold bg-emerald-800/70 px-2 py-1 rounded-lg">10 AM – 9 PM</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <svg class="w-8 h-8 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+              </svg>
+              <span class="text-3xl font-black tracking-tight">45m LEFT</span>
+            </div>
+            <p class="text-sm font-bold text-emerald-50">Modi No. 2 Side Lane</p>
+            <p class="text-xs text-emerald-100 font-medium">2-Wheelers &amp; 4-Wheelers • 18 Bays</p>
+          </div>
+
+          <!-- Inline SVG QR Code -->
+          <div class="bg-white p-2 rounded-xl shrink-0 text-slate-900 text-center">
+            <svg class="w-16 h-16" viewBox="0 0 100 100" fill="currentColor">
+              <rect x="6" y="6" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="6"></rect>
+              <rect x="14" y="14" width="12" height="12"></rect>
+              <rect x="66" y="6" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="6"></rect>
+              <rect x="74" y="14" width="12" height="12"></rect>
+              <rect x="6" y="66" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="6"></rect>
+              <rect x="14" y="74" width="12" height="12"></rect>
+              <rect x="44" y="10" width="10" height="10"></rect>
+              <rect x="44" y="28" width="10" height="10"></rect>
+              <rect x="10" y="44" width="12" height="10"></rect>
+              <rect x="30" y="44" width="24" height="10"></rect>
+              <rect x="62" y="44" width="14" height="10"></rect>
+              <rect x="82" y="44" width="12" height="10"></rect>
+              <rect x="44" y="62" width="12" height="14"></rect>
+              <rect x="64" y="64" width="12" height="12"></rect>
+              <rect x="82" y="64" width="12" height="12"></rect>
+              <rect x="44" y="84" width="20" height="10"></rect>
+              <rect x="72" y="84" width="22" height="10"></rect>
+            </svg>
+            <p class="text-[9px] font-extrabold uppercase tracking-tight mt-0.5">Scan Live Status</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kerb Color Coding Legend -->
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+          <span class="font-semibold text-emerald-900">Green Kerb = Legal Bay</span>
+        </div>
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+          <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
+          <span class="font-semibold text-rose-900">Red Kerb = Resident Gate</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION                                                    -->
+  <!-- ===================================================================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-700 whitespace-nowrap">
+    <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Status updated</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>GaliPark Nagpur</strong> • Junction 2027 Hackathon Prototype (Problem Statement 1)</p>
+      <p>Zero-App • Zero Street Hardware • NMC &amp; Resident Friendly</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & SHARED LIVE STATE                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. SHARED LIVE STATE (Synced across all 4 tabs)
+    // -----------------------------------------------------------------------
+    const lanesData = [
+      // SITABULDI
+      {
+        id: 'sit-1',
+        area: 'Sitabuldi',
+        name: 'Modi No. 2 Side Lane',
+        landmark: 'Off Sitabuldi Main Rd, near Variety Square',
+        walkDist: '45m',
+        walkTime: '1 min walk',
+        vehicles: ['2W', '4W'],
+        totalBays: 18,
+        status: 'open', // 'open' | 'filling' | 'full'
+        freeSpots: 12,
+        hours: 'Green Kerb 10 AM–9 PM',
+        partner: 'Rajesh Tea & Snacks',
+        updatedMins: 4,
+        mapsQuery: 'Modi No 2 Sitabuldi Nagpur'
+      },
+      {
+        id: 'sit-2',
+        area: 'Sitabuldi',
+        name: 'Temple Bazar Link Lane',
+        landmark: 'Behind Khadi Gram Udyog',
+        walkDist: '60m',
+        walkTime: '1 min walk',
+        vehicles: ['2W'],
+        totalBays: 25,
+        status: 'filling',
+        freeSpots: 6,
+        hours: 'Green Kerb 10 AM–9 PM',
+        partner: 'Sharma Stationery',
+        updatedMins: 9,
+        mapsQuery: 'Temple Bazar Road Sitabuldi Nagpur'
+      },
+      {
+        id: 'sit-3',
+        area: 'Sitabuldi',
+        name: 'Venkatesh Market Rear Lane',
+        landmark: 'Near Parekh Jewellers',
+        walkDist: '80m',
+        walkTime: '2 min walk',
+        vehicles: ['2W', '4W'],
+        totalBays: 14,
+        status: 'open',
+        freeSpots: 9,
+        hours: 'Green Kerb 10 AM–9 PM',
+        partner: 'Gupta Watchman',
+        updatedMins: 6,
+        mapsQuery: 'Sitabuldi Main Road Nagpur'
+      },
+      // DHARAMPETH
+      {
+        id: 'dha-1',
+        area: 'Dharampeth',
+        name: 'Dharampeth Ext. Cross Lane 3',
+        landmark: 'Off West High Court Rd',
+        walkDist: '50m',
+        walkTime: '1 min walk',
+        vehicles: ['2W', '4W'],
+        totalBays: 16,
+        status: 'open',
+        freeSpots: 11,
+        hours: 'Green Kerb 10 AM–9 PM',
+        partner: 'Deshmukh Medical',
+        updatedMins: 5,
+        mapsQuery: 'West High Court Road Dharampeth Nagpur'
+      },
+      {
+        id: 'dha-2',
+        area: 'Dharampeth',
+        name: 'Coffee House Square Side Lane',
+        landmark: 'Off North Ambazari Rd, Dharampeth',
+        walkDist: '35m',
+        walkTime: '1 min walk',
+        vehicles: ['2W'],
+        totalBays: 22,
+        status: 'filling',
+        freeSpots: 5,
+        hours: 'Green Kerb 10 AM–9 PM',
+        partner: 'Kulkarni Newsstand',
+        updatedMins: 12,
+        mapsQuery: 'Coffee House Square Dharampeth Nagpur'
+      },
+      // SADAR
+      {
+        id: 'sad-1',
+        area: 'Sadar',
+        name: 'Mount Road Side Lane B',
+        landmark: 'Near Liberty Square',
+        walkDist: '55m',
+        walkTime: '1 min walk',
+        vehicles: ['2W', '4W'],
+        totalBays: 20,
+        status: 'open',
+        freeSpots: 14,
+        hours: 'Green Kerb 10 AM–9 PM',
+        partner: 'Khan Auto Works',
+        updatedMins: 3,
+        mapsQuery: 'Liberty Square Sadar Nagpur'
+      },
+      {
+        id: 'sad-2',
+        area: 'Sadar',
+        name: 'Residency Rd Link Lane',
+        landmark: 'Behind Sadar Bazaar',
+        walkDist: '70m',
+        walkTime: '2 min walk',
+        vehicles: ['2W'],
+        totalBays: 24,
+        status: 'full',
+        freeSpots: 0,
+        hours: 'Green Kerb 10 AM–9 PM',
+        partner: 'Verma General Store',
+        updatedMins: 7,
+        mapsQuery: 'Residency Road Sadar Nagpur'
+      }
+    ];
+
+    // UI Filter State
+    let activeTab = 'driver';
+    let selectedArea = 'Sitabuldi';
+    let selectedVehicle = 'All';
+
+    // WhatsApp Bot State
+    let waSelectedArea = null;
+
+    // -----------------------------------------------------------------------
+    // 2. HELPERS
+    // -----------------------------------------------------------------------
+    function getStatusMeta(status) {
+      if (status === 'open') {
+        return {
+          label: 'Open',
+          emoji: '🟢',
+          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          dotClass: 'bg-emerald-500'
+        };
+      }
+      if (status === 'filling') {
+        return {
+          label: 'Filling Fast',
+          emoji: '🟡',
+          badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+          dotClass: 'bg-amber-500'
+        };
+      }
+      return {
+        label: 'Full',
+        emoji: '🔴',
+        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+        dotClass: 'bg-rose-500'
+      };
+    }
+
+    function formatUpdated(mins) {
+      return mins === 0 ? 'Updated just now' : `Updated ${mins} min ago`;
+    }
+
+    function getMapsUrl(query) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    let toastTimer = null;
+    function showToast(message, type = 'open') {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toast-dot');
+      const msg = document.getElementById('toast-msg');
+
+      msg.textContent = message;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        type === 'full' ? 'bg-rose-400' : type === 'filling' ? 'bg-amber-400' : 'bg-emerald-400'
+      );
+
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. CENTRAL STATE MUTATION (Updates all views simultaneously)
+    // -----------------------------------------------------------------------
+    function updateLaneStatus(laneId, newStatus, sourceLabel) {
+      const lane = lanesData.find(l => l.id === laneId);
+      if (!lane) return;
+
+      lane.status = newStatus;
+      lane.updatedMins = 0;
+
+      if (newStatus === 'open') {
+        lane.freeSpots = Math.max(6, Math.round(lane.totalBays * 0.65));
+      } else if (newStatus === 'filling') {
+        lane.freeSpots = Math.max(2, Math.round(lane.totalBays * 0.25));
+      } else {
+        lane.freeSpots = 0;
+      }
+
+      const meta = getStatusMeta(newStatus);
+      showToast(`${lane.name} marked ${meta.emoji} ${meta.label} (${sourceLabel})`, newStatus);
+
+      // Re-render all synchronized views
+      renderDriverView();
+      renderPartnerView();
+      renderImpactView();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. TAB NAVIGATION
+    // -----------------------------------------------------------------------
+    function switchTab(tab) {
+      activeTab = tab;
+      const tabs = ['driver', 'whatsapp', 'partner', 'impact'];
+
+      tabs.forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const btnEl = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          viewEl.classList.remove('hidden');
+          btnEl.classList.add('border-emerald-600', 'text-emerald-700');
+          btnEl.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-800');
+        } else {
+          viewEl.classList.add('hidden');
+          btnEl.classList.remove('border-emerald-600', 'text-emerald-700');
+          btnEl.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-800');
+        }
+      });
+
+      if (tab === 'impact') renderImpactView();
+      if (tab === 'partner') renderPartnerView();
+      if (tab === 'driver') renderDriverView();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. TAB 1: DRIVER VIEW RENDERING
+    // -----------------------------------------------------------------------
+    function setArea(area) {
+      selectedArea = area;
+      renderDriverView();
+    }
+
+    function setVehicle(vehicle) {
+      selectedVehicle = vehicle;
+      renderDriverView();
+    }
+
+    function renderDriverView() {
+      // Update Area Pills
+      document.querySelectorAll('.area-pill').forEach(btn => {
+        const isSelected = btn.dataset.area === selectedArea;
+        btn.className = isSelected
+          ? 'area-pill px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white shadow-sm transition'
+          : 'area-pill px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+
+      // Update Vehicle Toggles
+      document.querySelectorAll('.vehicle-btn').forEach(btn => {
+        const isSelected = btn.dataset.vehicle === selectedVehicle;
+        btn.className = isSelected
+          ? 'vehicle-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition'
+          : 'vehicle-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+
+      // Filter Lanes
+      const filtered = lanesData.filter(lane => {
+        const matchArea = lane.area === selectedArea;
+        const matchVehicle = selectedVehicle === 'All' || lane.vehicles.includes(selectedVehicle);
+        return matchArea && matchVehicle;
+      });
+
+      // Summary Banner Calculation
+      const availableLanes = filtered.filter(l => l.status !== 'full').length;
+      const totalFreeSpots = filtered.reduce((sum, l) => sum + l.freeSpots, 0);
+
+      document.getElementById('hub-summary-banner').innerHTML = `
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full ${totalFreeSpots > 0 ? 'bg-emerald-400' : 'bg-rose-400'}"></span>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">${selectedArea} Live Side-Lane Status</p>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold mt-1">
+            ${availableLanes} of ${filtered.length} verified side lanes open • ~${totalFreeSpots} free spots
+          </h2>
+        </div>
+        <button onclick="openSignModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition shrink-0">
+          <span>Look for Green Kerbs</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      `;
+
+      // Render Cards
+      const grid = document.getElementById('lanes-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+            No side lanes match this vehicle filter in ${selectedArea}. Try switching to "All".
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(lane => {
+        const meta = getStatusMeta(lane.status);
+        const vehicleLabel = lane.vehicles.length === 2 ? '2W & 4W' : '2W Only';
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <!-- Top Row: Status Badge + Timestamp -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
+                  <span>${meta.emoji}</span>
+                  <span>${meta.label}</span>
+                  ${lane.freeSpots > 0 ? `<span class="opacity-80">• ~${lane.freeSpots} spots</span>` : ''}
+                </span>
+                <span class="text-[11px] font-medium text-slate-400">${formatUpdated(lane.updatedMins)}</span>
+              </div>
+
+              <!-- Title & Landmark -->
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 leading-snug">${lane.name}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${lane.landmark}</p>
+              </div>
+
+              <!-- Quick Specs Row -->
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100">
+                  🚶 ${lane.walkDist} (${lane.walkTime})
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100">
+                  🛵 ${vehicleLabel} • ${lane.totalBays} bays
+                </span>
+              </div>
+
+              <!-- Trust & Legal Badges -->
+              <div class="rounded-xl bg-slate-50 border border-slate-100 p-2.5 space-y-1 text-[11px]">
+                <div class="flex items-center gap-1.5 font-semibold text-emerald-700">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                  </svg>
+                  <span>NMC Verified Legal Parking • ${lane.hours}</span>
+                </div>
+                <p class="text-slate-500 pl-5">
+                  Red-marked resident gates kept clear • Partner: <strong class="text-slate-700">${lane.partner}</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- Action Footer: Navigate + Crowdsourced Check-in -->
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              <a
+                href="${getMapsUrl(lane.mapsQuery)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span>Navigate</span>
+              </a>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  onclick="updateLaneStatus('${lane.id}', 'open', 'Driver Check-in')"
+                  class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-xs font-semibold text-slate-700 transition"
+                >
+                  👍 Found Spot
+                </button>
+                <button
+                  onclick="updateLaneStatus('${lane.id}', 'full', 'Driver Check-in')"
+                  class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs font-semibold text-slate-700 transition"
+                >
+                  👎 It's Full
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. TAB 2: WHATSAPP BOT SIMULATOR
+    // -----------------------------------------------------------------------
+    function appendWaMessage(html, sender = 'bot') {
+      const container = document.getElementById('wa-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubbleClass = sender === 'user'
+        ? 'bg-[#D9FDD3] text-slate-900 rounded-2xl rounded-tr-sm px-3.5 py-2 max-w-[85%] shadow-xs'
+        : 'bg-white text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[90%] shadow-xs space-y-1.5';
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      wrapper.innerHTML = `
+        <div class="${bubbleClass}">
+          <div>${html}</div>
+          <div class="text-[10px] text-slate-400 text-right mt-1">${timeStr}</div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function setWaChips(chips) {
+      const bar = document.getElementById('wa-chips');
+      bar.innerHTML = chips.map(c => `
+        <button
+          onclick="${c.onClick}"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.98] transition"
+        >
+          ${c.label}
+        </button>
+      `).join('');
+    }
+
+    function resetWhatsAppChat() {
+      waSelectedArea = null;
+      document.getElementById('wa-messages').innerHTML = '';
+      appendWaMessage(`
+        <p class="font-bold text-emerald-800">Namaskar! Welcome to GaliPark Nagpur 🅿️</p>
+        <p class="text-xs text-slate-600 mt-1">Find legal, NMC-verified side-lane parking in seconds — no app needed. Where are you parking today?</p>
+      `, 'bot');
+
+      setWaChips([
+        { label: 'Find Parking in Sitabuldi', onClick: "waPickArea('Sitabuldi')" },
+        { label: 'Find Parking in Dharampeth', onClick: "waPickArea('Dharampeth')" },
+        { label: 'Find Parking in Sadar', onClick: "waPickArea('Sadar')" }
+      ]);
+    }
+
+    function waPickArea(area) {
+      waSelectedArea = area;
+      appendWaMessage(`Find Parking in ${area}`, 'user');
+
+      setTimeout(() => {
+        appendWaMessage(`
+          <p>Got it — <strong>${area}</strong>. What are you driving?</p>
+        `, 'bot');
+
+        setWaChips([
+          { label: '🛵 2-Wheeler', onClick: "waPickVehicle('2W')" },
+          { label: '🚗 4-Wheeler', onClick: "waPickVehicle('4W')" }
+        ]);
+      }, 220);
+    }
+
+    function waPickVehicle(vType) {
+      const label = vType === '2W' ? '🛵 2-Wheeler' : '🚗 4-Wheeler';
+      appendWaMessage(label, 'user');
+
+      setTimeout(() => {
+        const matches = lanesData.filter(l => l.area === waSelectedArea && l.vehicles.includes(vType));
+
+        const listHtml = matches.map(l => {
+          const meta = getStatusMeta(l.status);
+          return `
+            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
+              <div class="font-bold text-slate-900">${meta.emoji} ${l.name} (${meta.label})</div>
+              <div class="text-slate-600">${l.freeSpots > 0 ? `~${l.freeSpots} free spots` : 'Currently full'} • ${l.walkDist} walk</div>
+              <a href="${getMapsUrl(l.mapsQuery)}" target="_blank" rel="noopener noreferrer" class="inline-block text-emerald-700 font-bold underline">
+                📍 Open in Google Maps →
+              </a>
+            </div>
+          `;
+        }).join('');
+
+        appendWaMessage(`
+          <p class="font-bold text-slate-900">Live ${waSelectedArea} Side Lanes (${vType}):</p>
+          <div class="space-y-2 mt-1.5">${listHtml}</div>
+          <p class="text-[11px] text-slate-500 mt-2">Look for <strong>Green Kerbs</strong> (10 AM–9 PM). Red-marked resident gates are kept clear.</p>
+        `, 'bot');
+
+        setWaChips([
+          { label: 'Check Sitabuldi', onClick: "waPickArea('Sitabuldi')" },
+          { label: 'Check Dharampeth', onClick: "waPickArea('Dharampeth')" },
+          { label: 'Check Sadar', onClick: "waPickArea('Sadar')" }
+        ]);
+      }, 280);
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. TAB 3: PARTNER UPDATE PORTAL
+    // -----------------------------------------------------------------------
+    function renderPartnerView() {
+      const container = document.getElementById('partner-list');
+      container.innerHTML = lanesData.map(lane => {
+        const meta = getStatusMeta(lane.status);
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${lane.area}</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${lane.name}</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">
+                Partner: <strong class="text-slate-700">${lane.partner}</strong> • ${formatUpdated(lane.updatedMins)} • Currently <strong class="text-slate-800">${meta.emoji} ${meta.label}</strong>
+              </p>
+            </div>
+
+            <!-- 3 Tactile Status Buttons -->
+            <div class="grid grid-cols-3 gap-2 shrink-0">
+              <button
+                onclick="updateLaneStatus('${lane.id}', 'open', '${lane.partner}')"
+                class="px-3 py-2.5 rounded-xl text-xs font-bold border transition ${
+                  lane.status === 'open'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300'
+                }"
+              >
+                🟢 Open
+              </button>
+              <button
+                onclick="updateLaneStatus('${lane.id}', 'filling', '${lane.partner}')"
+                class="px-3 py-2.5 rounded-xl text-xs font-bold border transition ${
+                  lane.status === 'filling'
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-amber-50 hover:border-amber-300'
+                }"
+              >
+                🟡 Filling
+              </button>
+              <button
+                onclick="updateLaneStatus('${lane.id}', 'full', '${lane.partner}')"
+                class="px-3 py-2.5 rounded-xl text-xs font-bold border transition ${
+                  lane.status === 'full'
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-rose-50 hover:border-rose-300'
+                }"
+              >
+                🔴 Full
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. TAB 4: PILOT IMPACT DASHBOARD
+    // -----------------------------------------------------------------------
+    function renderImpactView() {
+      const totalOpenSpots = lanesData.reduce((sum, l) => sum + l.freeSpots, 0);
+      const totalBays = lanesData.reduce((sum, l) => sum + l.totalBays, 0);
+      const openLanes = lanesData.filter(l => l.status === 'open').length;
+      const fillingLanes = lanesData.filter(l => l.status === 'filling').length;
+      const fullLanes = lanesData.filter(l => l.status === 'full').length;
+
+      document.getElementById('live-snapshot-grid').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500">Live Free Spots</p>
+          <p class="text-2xl font-extrabold text-emerald-600 mt-0.5">${totalOpenSpots} <span class="text-xs font-semibold text-slate-400">/ ${totalBays}</span></p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500">Active Partners</p>
+          <p class="text-2xl font-extrabold text-slate-900 mt-0.5">${lanesData.length}</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500">Lanes Open / Filling</p>
+          <p class="text-2xl font-extrabold text-slate-900 mt-0.5">${openLanes + fillingLanes}</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500">Lanes Full</p>
+          <p class="text-2xl font-extrabold text-rose-600 mt-0.5">${fullLanes}</p>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. JUNCTION SIGN MODAL
+    // -----------------------------------------------------------------------
+    function openSignModal() {
+      const modal = document.getElementById('sign-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSignModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('sign-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. INITIALIZE APP ON LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('driver');
+      renderDriverView();
+      renderPartnerView();
+      renderImpactView();
+      resetWhatsAppChat();
+    });
+  </script>
+</body>
+</html>
