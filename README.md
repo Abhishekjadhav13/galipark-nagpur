@@ -2,7 +2,8 @@
 
 **Junction 2027 (Advantage Vidarbha) — Problem Statement 1: Hidden Parking in Nagpur's Side Lanes**  
 **Team:** CLARIONS  
-**Live Demo:** https://abhishekjadhav13.github.io/galipark-nagpur/
+**Live Demo:** 
+https://sites.google.com/view/galipark-nagpur-side-lane-park/full-page-embed
 
 ---
 
